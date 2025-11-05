@@ -1,0 +1,40 @@
+name: Deploy Tasks REST API Lambda Functions
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  deploy_lambda:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: '22'
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-2
+      - name: deploy tasks-create
+        run: |
+          zip -j tasks-create.zip ./tasks-create/*
+          aws lambda update-function-code --function-name tasks-create --zip-file fileb://tasks-create.zip
+      - name: deploy tasks-delete
+        run: |
+          zip -j tasks-delete.zip ./tasks-delete/*
+          aws lambda update-function-code --function-name tasks-delete --zip-file fileb://tasks-delete.zip
+      - name: deploy tasks-getAll
+        run: |
+          zip -j tasks-getAll.zip ./tasks-getAll/*
+          aws lambda update-function-code --function-name tasks-getAll --zip-file fileb://tasks-getAll.zip
+      - name: deploy tasks-getOne
+        run: |
+          zip -j tasks-getOne.zip ./tasks-getOne/*
+          aws lambda update-function-code --function-name tasks-getOne --zip-file fileb://tasks-getOne.zip
+      - name: deploy tasks-update
+        run: |
+          zip -j tasks-update.zip ./tasks-update/*
+          aws lambda update-function-code --function-name tasks-update --zip-file fileb://tasks-update.zip
